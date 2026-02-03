@@ -106,11 +106,26 @@
         // DATA DRAMA (Samakan dengan database.json kamu)
         // file_id: ID video yang sudah diupload ke bot
         const dramas = [
-            { id: 1, title: "Warisan Salah Alamat", img: "https://via.placeholder.com/150", file_id: "FILE_ID_VIDEO_1" },
-            { id: 2, title: "Takdir yang Menyilang", img: "https://via.placeholder.com/150", file_id: "FILE_ID_VIDEO_2" },
-            { id: 3, title: "Putri Kerajaan", img: "https://via.placeholder.com/150", file_id: "FILE_ID_VIDEO_3" },
-            { id: 4, title: "CEO Dingin", img: "https://via.placeholder.com/150", file_id: "FILE_ID_VIDEO_4" }
-        ];
+    { 
+        id: "warisan_ceo",  // <--- INI HARUS SAMA DENGAN DI database.json
+        title: "Warisan Salah Alamat", 
+        img: "https://via.placeholder.com/150" 
+        // Tidak perlu file_id disini lagi
+    },
+    { 
+        id: "takdir_silang", 
+        title: "Takdir yang Menyilang", 
+        img: "https://via.placeholder.com/150" 
+    }
+];
+
+// ... kode render ...
+
+// UPDATE BAGIAN KLIK KARTU (PENTING)
+card.onclick = () => {
+    // Kita cuma kirim ID-nya saja ke Bot
+    tg.sendData(JSON.stringify({ id: item.id }));
+};
 
         const container = document.getElementById('dramaList');
 
@@ -144,3 +159,4 @@
 </body>
 
 </html>
+
