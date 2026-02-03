@@ -7,7 +7,7 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         body {
-            background-color: #1e1e2d; /* Warna background gelap */
+            background-color: #1e1e2d;
             color: white;
             font-family: sans-serif;
             margin: 0;
@@ -30,15 +30,16 @@
             outline: none;
         }
         .btn-search {
-            background: #00c853; /* Warna hijau tombol */
+            background: #00c853;
             border: none;
             padding: 0 20px;
             border-radius: 8px;
             color: white;
             font-weight: bold;
+            cursor: pointer;
         }
 
-        /* Filter Buttons (Terbaru/Populer) */
+        /* Tags Filter */
         .tags {
             display: flex;
             gap: 10px;
@@ -53,32 +54,38 @@
             cursor: pointer;
         }
         .tag.active {
-            background: #2196f3; /* Warna biru aktif */
+            background: #2196f3;
             color: white;
         }
 
-        /* Grid Tampilan Drama */
+        /* Grid Layout */
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr; /* 2 Kolom */
             gap: 15px;
+            padding-bottom: 50px;
         }
         .card {
             background: #2b2b36;
             border-radius: 10px;
             overflow: hidden;
             cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .card:active {
+            transform: scale(0.95);
         }
         .card img {
             width: 100%;
-            height: 200px;
+            height: 220px;
             object-fit: cover;
         }
         .card-title {
-            padding: 10px;
+            padding: 12px;
             font-size: 14px;
             font-weight: bold;
             text-align: center;
+            line-height: 1.4;
         }
     </style>
 </head>
@@ -99,39 +106,40 @@
     <div class="grid" id="dramaList"></div>
 
     <script>
-        // Inisialisasi Telegram WebApp
+        // 1. Inisialisasi Telegram
         const tg = window.Telegram.WebApp;
-        tg.expand(); // Agar tampilan full screen
+        tg.expand(); 
 
-        // DATA DRAMA (Samakan dengan database.json kamu)
-        // file_id: ID video yang sudah diupload ke bot
+        // 2. DATA DRAMA (Pastikan ID sama persis dengan di database.json bot kamu)
         const dramas = [
-    { 
-        id: "warisan_ceo",  // <--- INI HARUS SAMA DENGAN DI database.json
-        title: "Warisan Salah Alamat", 
-        img: "https://via.placeholder.com/150" 
-        // Tidak perlu file_id disini lagi
-    },
-    { 
-        id: "takdir_silang", 
-        title: "Takdir yang Menyilang", 
-        img: "https://via.placeholder.com/150" 
-    }
-];
+            { 
+                id: "warisan_ceo",  
+                title: "Warisan Salah Alamat", 
+                img: "https://via.placeholder.com/300x450" 
+            },
+            { 
+                id: "takdir_silang", 
+                title: "Takdir yang Menyilang", 
+                img: "https://via.placeholder.com/300x450" 
+            },
+            {
+                id: "putri_kerajaan",
+                title: "Putri Kerajaan",
+                img: "https://via.placeholder.com/300x450"
+            }
+        ];
 
-// ... kode render ...
-
-// UPDATE BAGIAN KLIK KARTU (PENTING)
-card.onclick = () => {
-    // Kita cuma kirim ID-nya saja ke Bot
-    tg.sendData(JSON.stringify({ id: item.id }));
-};
-
+        // 3. FUNGSI RENDER (Menampilkan Gambar)
         const container = document.getElementById('dramaList');
 
-        // Render List
         function renderDrama(list) {
-            container.innerHTML = "";
+            container.innerHTML = ""; // Bersihkan isi lama
+            
+            if (list.length === 0) {
+                container.innerHTML = "<p style='text-align:center; grid-column: span 2; color:#777;'>Drama tidak ditemukan.</p>";
+                return;
+            }
+
             list.forEach(item => {
                 const card = document.createElement('div');
                 card.className = 'card';
@@ -139,17 +147,20 @@ card.onclick = () => {
                     <img src="${item.img}" alt="${item.title}">
                     <div class="card-title">${item.title}</div>
                 `;
-                // Saat gambar diklik, kirim data balik ke Bot
+                
+                // Saat diklik, kirim ID ke Bot
                 card.onclick = () => {
-                    tg.sendData(JSON.stringify({ id: item.id, file_id: item.file_id, title: item.title }));
+                    tg.sendData(JSON.stringify({ id: item.id, title: item.title }));
                 };
+                
                 container.appendChild(card);
             });
         }
 
+        // Jalankan Render Pertama Kali
         renderDrama(dramas);
 
-        // Fitur Search Sederhana
+        // 4. FITUR PENCARIAN
         document.getElementById('searchInput').addEventListener('input', (e) => {
             const keyword = e.target.value.toLowerCase();
             const filtered = dramas.filter(d => d.title.toLowerCase().includes(keyword));
@@ -157,6 +168,4 @@ card.onclick = () => {
         });
     </script>
 </body>
-
 </html>
-
